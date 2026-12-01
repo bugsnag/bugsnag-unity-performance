@@ -1,24 +1,24 @@
 aliases:
-  - &2021 "2021.3.45f2"
+  - &2022 "2022.3.62f3"
 
 agents:
   queue: macos-15
 
 steps:
-  - group: ":hammer: Build Unity 2021 Test Fixtures"
+  - group: ":hammer: Build Unity 2022 Test Fixtures"
     steps:
-      - label: ':webgl: Build webgl test fixture for Unity 2021'
+      - label: ':webgl: Build webgl test fixture for Unity 2022'
         timeout_in_minutes: 10
-        key: build-webgl-fixture-2021
+        key: build-webgl-fixture-2022
         depends_on: build-artifacts
         env:
-          UNITY_PERFORMANCE_VERSION: *2021
+          UNITY_PERFORMANCE_VERSION: *2022
         plugins:
           'artifacts#v1.9.0':
             download:
               - upm-package.zip
             upload:
-              - features/fixtures/mazerunner/mazerunner_webgl_2021.zip
+              - features/fixtures/mazerunner/mazerunner_webgl_2022.zip
               - features/fixtures/build_webgl.log
         commands:
           - bundle install
@@ -28,20 +28,20 @@ steps:
             - exit_status: '*'
               limit: 1
 
-      - label: ':windows: Build Windows test fixture for Unity 2021'
+      - label: ':windows: Build Windows test fixture for Unity 2022'
         timeout_in_minutes: 30
-        key: build-windows-fixture-2021
+        key: build-windows-fixture-2022
         depends_on: build-artifacts
         agents:
           queue: windows-unity-wsl
         env:
-          UNITY_PERFORMANCE_VERSION: *2021
+          UNITY_PERFORMANCE_VERSION: *2022
         plugins:
           'artifacts#v1.9.0':
             download:
               - upm-package.zip
             upload:
-              - features/fixtures/mazerunner/build/Windows-2021.zip
+              - features/fixtures/mazerunner/build/Windows-2022.zip
               - build_windows.log
         commands:
           - features/scripts/import_package.sh --windows
@@ -51,18 +51,18 @@ steps:
             - exit_status: '*'
               limit: 1
 
-      - label: ':macos: Build macos test fixture for Unity 2021'
+      - label: ':macos: Build macos test fixture for Unity 2022'
         timeout_in_minutes: 30
-        key: build-macos-fixture-2021
+        key: build-macos-fixture-2022
         depends_on: build-artifacts
         env:
-          UNITY_PERFORMANCE_VERSION: *2021
+          UNITY_PERFORMANCE_VERSION: *2022
         plugins:
           'artifacts#v1.9.0':
             download:
               - upm-package.zip
             upload:
-              - features/fixtures/mazerunner/mazerunner_macos_2021.zip
+              - features/fixtures/mazerunner/mazerunner_macos_2022.zip
               - features/fixtures/build_macos.log
         commands:
           - bundle install
@@ -72,18 +72,18 @@ steps:
             - exit_status: '*'
               limit: 1
 
-      - label: ':android: Build Android test fixture for Unity 2021'
+      - label: ':android: Build Android test fixture for Unity 2022'
         timeout_in_minutes: 10
-        key: build-android-fixture-2021
+        key: build-android-fixture-2022
         depends_on: build-artifacts
         env:
-          UNITY_PERFORMANCE_VERSION: *2021
+          UNITY_PERFORMANCE_VERSION: *2022
         plugins:
           'artifacts#v1.9.0':
             download:
               - upm-package.zip
             upload:
-              - features/fixtures/mazerunner/mazerunner_2021.apk
+              - features/fixtures/mazerunner/mazerunner_2022.apk
               - features/fixtures/import_package.log
               - features/fixtures/build_android.log
         commands:
@@ -94,63 +94,64 @@ steps:
             - exit_status: '*'
               limit: 1
 
-      - label: ':ios: Generate Xcode project - Unity 2021'
+      - label: ':ios: Generate Xcode project - Unity 2022'
         timeout_in_minutes: 10
-        key: generate-fixture-project-2021
+        key: generate-fixture-project-2022
         depends_on: build-artifacts
         env:
-          UNITY_PERFORMANCE_VERSION: *2021
+          UNITY_PERFORMANCE_VERSION: *2022
         plugins:
           'artifacts#v1.9.0':
             download:
               - upm-package.zip
             upload:
               - features/fixtures/generateXcodeProject.log
-              - project_2021.tgz
+              - project_2022.tgz
         commands:
           - bundle install
           - 'rake test:ios:generate_xcode'
-          - tar -zvcf project_2021.tgz features/fixtures/mazerunner/mazerunner_xcode
+          - tar -zvcf project_2022.tgz features/fixtures/mazerunner/mazerunner_xcode
         retry:
           automatic:
             - exit_status: '*'
               limit: 1
 
-      - label: ':ios: Build iOS test fixture for Unity 2021'
+      - label: ':ios: Build iOS test fixture for Unity 2022'
         timeout_in_minutes: 10
-        key: build-ios-fixture-2021
-        depends_on: generate-fixture-project-2021
+        key: build-ios-fixture-2022
+        depends_on: generate-fixture-project-2022
         env:
-          UNITY_PERFORMANCE_VERSION: *2021
+          XCODE_VERSION: 16.3.0
+          UNITY_PERFORMANCE_VERSION: *2022
         plugins:
           'artifacts#v1.9.0':
             download:
-              - project_2021.tgz
+              - project_2022.tgz
             upload:
-              - features/fixtures/mazerunner/mazerunner_2021.ipa
+              - features/fixtures/mazerunner/mazerunner_2022.ipa
               - features/fixtures/unity.log
         commands:
           - bundle install
-          - tar -zxf project_2021.tgz features/fixtures/mazerunner
+          - tar -zxf project_2022.tgz features/fixtures/mazerunner
           - 'rake test:ios:build_xcode'
         retry:
           automatic:
             - exit_status: '*'
               limit: 1
 
-  - group: ":test_tube: E2E Tests Unity 2021"
+  - group: ":test_tube: E2E Tests Unity 2022"
     steps:
-      - label: Run WebGL e2e tests for Unity 2021
+      - label: Run WebGL e2e tests for Unity 2022
         agents:
           queue: macos-15-isolated
         timeout_in_minutes: 20
-        depends_on: build-webgl-fixture-2021
+        depends_on: build-webgl-fixture-2022
         env:
-          UNITY_PERFORMANCE_VERSION: *2021
+          UNITY_PERFORMANCE_VERSION: *2022
         plugins:
           'artifacts#v1.5.0':
             download:
-              - features/fixtures/mazerunner/mazerunner_webgl_2021.zip
+              - features/fixtures/mazerunner/mazerunner_webgl_2022.zip
             upload:
               - maze_output/**/*
               - '*-mazerunner.log'
@@ -163,17 +164,17 @@ steps:
         commands:
           - features/scripts/run-webgl-ci-tests.sh release
 
-      - label: Run Windows e2e tests for Unity 2021
+      - label: Run Windows e2e tests for Unity 2022
         timeout_in_minutes: 60
-        depends_on: build-windows-fixture-2021
+        depends_on: build-windows-fixture-2022
         agents:
           queue: windows-unity-wsl
         env:
-          UNITY_PERFORMANCE_VERSION: *2021
+          UNITY_PERFORMANCE_VERSION: *2022
         plugins:
           'artifacts#v1.5.0':
             download:
-              - features/fixtures/mazerunner/build/Windows-2021.zip
+              - features/fixtures/mazerunner/build/Windows-2022.zip
             upload:
               - maze_output/**/*
               - '*-mazerunner.log'
@@ -186,17 +187,17 @@ steps:
         commands:
           - features/scripts/run-windows-ci-tests.sh release
 
-      - label: Run MacOS e2e tests for Unity 2021
+      - label: Run MacOS e2e tests for Unity 2022
         agents:
           queue: macos-15-isolated
         timeout_in_minutes: 30
-        depends_on: build-macos-fixture-2021
+        depends_on: build-macos-fixture-2022
         env:
-          UNITY_PERFORMANCE_VERSION: *2021
+          UNITY_PERFORMANCE_VERSION: *2022
         plugins:
           'artifacts#v1.5.0':
             download:
-              - features/fixtures/mazerunner/mazerunner_macos_2021.zip
+              - features/fixtures/mazerunner/mazerunner_macos_2022.zip
             upload:
               - maze_output/**/*
               - '*-mazerunner.log'
@@ -209,15 +210,15 @@ steps:
         commands:
           - features/scripts/run-macos-ci-tests.sh release
 
-      - label: ':bitbar: Run Android e2e tests for Unity 2021'
+      - label: ':bitbar: Run Android e2e tests for Unity 2022'
         timeout_in_minutes: 60
-        depends_on: build-android-fixture-2021
+        depends_on: build-android-fixture-2022
         agents:
           queue: opensource
         plugins:
           'artifacts#v1.9.0':
             download:
-              - features/fixtures/mazerunner/mazerunner_2021.apk
+              - features/fixtures/mazerunner/mazerunner_2022.apk
             upload:
               - maze_output/**/*
           'docker-compose#v4.8.0':
@@ -225,7 +226,7 @@ steps:
             run: maze-runner
             service-ports: true
             command:
-              - '--app=/app/features/fixtures/mazerunner/mazerunner_2021.apk'
+              - '--app=/app/features/fixtures/mazerunner/mazerunner_2022.apk'
               - '--app-package=com.bugsnag.fixtures.unity.performance.android'
               - '--farm=bb'
               - '--device=ANDROID_9|ANDROID_10|ANDROID_11|ANDROID_12|ANDROID_13'
@@ -246,15 +247,15 @@ steps:
             - exit_status: 103  # Appium session failed
               limit: 2
 
-      - label: ':bitbar: Run iOS e2e tests for Unity 2021'
+      - label: ':bitbar: Run iOS e2e tests for Unity 2022'
         timeout_in_minutes: 60
-        depends_on: build-ios-fixture-2021
+        depends_on: build-ios-fixture-2022
         agents:
           queue: opensource
         plugins:
           'artifacts#v1.9.0':
             download:
-              - features/fixtures/mazerunner/mazerunner_2021.ipa
+              - features/fixtures/mazerunner/mazerunner_2022.ipa
             upload:
               - maze_output/**/*
           'docker-compose#v4.8.0':
@@ -262,7 +263,7 @@ steps:
             run: maze-runner
             service-ports: true
             command:
-              - '--app=/app/features/fixtures/mazerunner/mazerunner_2021.ipa'
+              - '--app=/app/features/fixtures/mazerunner/mazerunner_2022.ipa'
               - '--farm=bb'
               - "--device=IOS_17|IOS_18|IOS_26"
               - '--no-tunnel'
