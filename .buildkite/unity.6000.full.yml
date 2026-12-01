@@ -7,6 +7,48 @@ agents:
 steps:
   - group: ":hammer: Build Unity 6000 Test Fixtures"
     steps:
+      - label: ':webgl: Build webgl test fixture for Unity 6000'
+        timeout_in_minutes: 30
+        key: build-webgl-fixture-6000
+        depends_on: build-artifacts
+        env:
+          UNITY_PERFORMANCE_VERSION: *6000
+        plugins:
+          'artifacts#v1.9.0':
+            download:
+              - upm-package.zip
+            upload:
+              - features/fixtures/mazerunner/mazerunner_webgl_6000.zip
+              - features/fixtures/build_webgl.log
+        commands:
+          - bundle install
+          - 'rake test:webgl:build'
+        retry:
+          automatic:
+            - exit_status: '*'
+              limit: 1
+
+      - label: ':webgl: Build webgl DEV test fixture for Unity 6000'
+        timeout_in_minutes: 30
+        key: build-webgl-dev-fixture-6000
+        depends_on: build-artifacts
+        env:
+          UNITY_PERFORMANCE_VERSION: *6000
+        plugins:
+          'artifacts#v1.9.0':
+            download:
+              - upm-package.zip
+            upload:
+              - features/fixtures/mazerunner/mazerunner_webgl_dev_6000.zip
+              - features/fixtures/build_webgl.log
+        commands:
+          - bundle install
+          - 'rake test:webgl:build_dev'
+        retry:
+          automatic:
+            - exit_status: '*'
+              limit: 1
+
       - label: ':macos: Build macos test fixture for Unity 6000'
         timeout_in_minutes: 30
         key: build-macos-fixture-6000
@@ -120,6 +162,52 @@ steps:
 
   - group: ":test_tube: E2E Tests Unity 6000"
     steps:
+      - label: Run WebGL e2e tests for Unity 6000
+        agents:
+          queue: macos-15-isolated
+        timeout_in_minutes: 20
+        depends_on: build-webgl-fixture-6000
+        env:
+          UNITY_PERFORMANCE_VERSION: *6000
+        plugins:
+          'artifacts#v1.9.0':
+            download:
+              - features/fixtures/mazerunner/mazerunner_webgl_6000.zip
+            upload:
+              - maze_output/**/*
+              - '*-mazerunner.log'
+              - 'clear_cache.log'
+              - maze_output/metrics.csv
+          test-collector#v1.10.2:
+            files: "reports/TEST-*.xml"
+            format: "junit"
+            branch: "^main|next$$"
+        commands:
+          - features/scripts/run-webgl-ci-tests.sh release
+
+      - label: Run WebGL DEV e2e tests for Unity 6000
+        agents:
+          queue: macos-15-isolated
+        timeout_in_minutes: 20
+        depends_on: build-webgl-dev-fixture-6000
+        env:
+          UNITY_PERFORMANCE_VERSION: *6000
+        plugins:
+          'artifacts#v1.9.0':
+            download:
+              - features/fixtures/mazerunner/mazerunner_webgl_dev_6000.zip
+            upload:
+              - maze_output/**/*
+              - '*-mazerunner.log'
+              - 'clear_cache.log'
+              - maze_output/metrics.csv
+          test-collector#v1.10.2:
+            files: "reports/TEST-*.xml"
+            format: "junit"
+            branch: "^main|next$$"
+        commands:
+          - features/scripts/run-webgl-ci-tests.sh dev
+
       - label: Run MacOS e2e tests for Unity 6000
         agents:
           queue: macos-15-isolated

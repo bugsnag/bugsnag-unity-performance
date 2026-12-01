@@ -42,7 +42,7 @@ steps:
               - upm-package.zip
             upload:
               - features/fixtures/mazerunner/build/Windows-dev-2022.zip
-              - features/fixtures/build_windows.log
+              - build_windows.log
         commands:
           - features/scripts/import_package.sh --windows
           - features/scripts/build_windows.sh dev
@@ -160,6 +160,10 @@ steps:
               - '*-mazerunner.log'
               - 'clear_cache.log'
               - maze_output/metrics.csv
+          test-collector#v1.10.2:
+            files: "reports/TEST-*.xml"
+            format: "junit"
+            branch: "^main|next$$"
         commands:
           - features/scripts/run-windows-ci-tests.sh dev
 
